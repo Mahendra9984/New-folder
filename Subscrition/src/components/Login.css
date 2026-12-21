@@ -1,0 +1,285 @@
+/* =================================
+   LOGIN OVERLAY
+================================= */
+
+.popup-overlay {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    z-index: 99999;
+}
+
+
+/* =================================
+   LOGIN POPUP
+================================= */
+
+.login-popup {
+    animation: popup 0.3s ease;
+
+    position: relative;
+
+    width: 400px;
+    max-width: 90%;
+
+    background: #fff;
+
+    padding: 30px;
+
+    border-radius: 12px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+
+    box-sizing: border-box;
+}
+
+
+/* =================================
+   POPUP ANIMATION
+================================= */
+
+@keyframes popup {
+
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+
+/* =================================
+   LOGIN HEADING
+================================= */
+
+.login-popup h2 {
+
+    text-align: center;
+
+    margin: 0 0 20px;
+
+    color: #222;
+
+}
+
+
+/* =================================
+   FORM
+================================= */
+
+.login-popup form {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 18px;
+
+}
+
+
+/* =================================
+   INPUT
+================================= */
+
+.login-popup input {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    box-sizing: border-box;
+
+    font-size: 15px;
+
+    outline: none;
+
+}
+
+
+.login-popup input:focus {
+
+    border-color: #2563eb;
+
+}
+
+
+/* =================================
+   FORM BUTTONS
+================================= */
+
+.login-popup form button {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: none;
+
+    border-radius: 7px;
+
+    background: #2563eb;
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+}
+
+
+.login-popup form button:hover {
+
+    background: #1d4ed8;
+
+}
+
+
+.login-popup form button:disabled {
+
+    opacity: 0.7;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =================================
+   CLOSE BUTTON
+================================= */
+
+.close-popup {
+
+    position: absolute;
+
+    top: 10px;
+    right: 12px;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+
+    border: none;
+
+    font-size: 22px;
+
+    color: #555;
+
+    cursor: pointer;
+
+    border-radius: 50%;
+
+}
+
+
+.close-popup:hover {
+
+    background-color: #f1f1f1;
+
+    color: red;
+
+}
+
+
+/* =================================
+   REGISTER SECTION
+================================= */
+
+.register-link {
+
+    margin-top: 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    font-size: 14px;
+
+    color: #555;
+
+}
+
+
+/* =================================
+   REGISTER BUTTON
+================================= */
+
+.register-link button {
+
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: #2563eb;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+
+.register-link button:hover {
+
+    color: #1d4ed8;
+
+    text-decoration: underline;
+
+}
+
+
+/* =================================
+   MOBILE
+================================= */
+
+@media (max-width: 500px) {
+
+    .login-popup {
+
+        width: 92%;
+
+        padding: 25px 20px;
+
+    }
+
+}

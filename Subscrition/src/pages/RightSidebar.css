@@ -1,0 +1,215 @@
+/* ===========================
+   Right Sidebar Container
+=========================== */
+
+.gap {
+
+    /* ❌ Tumhare code me sirf gap tha.
+       gap tabhi kaam karta hai jab display:flex ho.
+    */
+
+    /* margin:0;
+       padding:0;
+       gap:32px;
+    */
+
+    /* ✅ */
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 25px;
+}
+
+
+/* ===========================
+   Subscription Card
+=========================== */
+
+.cont-2 {
+
+    background: white;
+
+    width: 360px;
+
+    border: 1px solid #e5e5e5;
+
+    border-radius: 14px;
+
+    padding: 25px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+
+    /* ❌ gap tabhi chalega jab display:flex ho */
+
+    /* gap:10px; */
+
+    /* ✅ */
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+}
+
+
+.cont-2 h3 {
+
+    text-align: center;
+
+    font-size: 24px;
+
+    margin: 0;
+}
+
+
+/* ===========================
+   Summary Box
+=========================== */
+
+/* ❌ main selector mat use karo.
+   Kal kisi aur page me bhi main aa gaya
+   to uspar bhi CSS lag jayegi.
+*/
+
+/*
+main{
+
+}
+*/
+
+/* ✅ */
+
+#box {
+
+    border-bottom: 1px solid #ddd;
+
+    padding-bottom: 18px;
+}
+
+
+/* ===========================
+   Summary Rows
+=========================== */
+
+.u,
+.d1,
+.d2,
+.d3,
+.d4 {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+
+.u p,
+.d1 p,
+.d2 p,
+.d3 p,
+.d4 p {
+
+    margin: 0;
+
+    font-size: 16px;
+
+    color: #444;
+}
+
+
+/* ✅ JSX me className="upi" diya tha */
+
+.upi {
+
+    color: #F48024;
+
+    font-weight: bold;
+
+    font-size: 18px;
+}
+
+
+/* ===========================
+   Status Box
+=========================== */
+
+.cont-3 {
+
+
+    border: 1px solid #B6E2C4;
+
+    border-radius: 10px;
+
+    padding: 16px;
+}
+
+
+.cont-3 h3 {
+
+    margin: 0 0 8px;
+
+    color: #15803D;
+}
+
+
+.cont-3 p {
+
+    margin: 0;
+
+    color: #555;
+
+    line-height: 1.5;
+}
+
+
+/* ===========================
+   What's Next
+=========================== */
+
+.cont-4 {
+
+    width: 360px;
+    background-color: #fff;
+
+    border: 1px solid #e5e5e5;
+
+    border-radius: 14px;
+
+    padding: 25px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    font-size: small;
+}
+
+
+.cont-4 h3 {
+
+    margin-top: 0;
+
+    margin-bottom: 20px;
+
+    /* ❌ White text reference me nahi hai */
+
+    /* color:white; */
+
+    /* ✅ */
+    color: #222;
+}
+
+
+.cont-4 p {
+
+    margin-bottom: 18px;
+
+    /* ❌ color:white; */
+
+    /* ✅ */
+    color: #555;
+
+    line-height: 1.6;
+}
