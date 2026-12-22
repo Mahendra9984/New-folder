@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -7,7 +6,7 @@ import {
     FaCheckCircle
 } from "react-icons/fa";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "https://subflow-backend-jjsk.onrender.com";
 
 const Answer = ({ questionId, isQuestionOwner = false }) => {
 
