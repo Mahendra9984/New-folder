@@ -370,9 +370,6 @@ const Navbar = ({ search = "", setSearch }) => {
                         {t("questions")}
                     </li>
 
-                    <li onClick={handleTags}>
-                        {t("tags")}
-                    </li>
 
                     <li onClick={handlePremium}>
                         {t("premium")}
