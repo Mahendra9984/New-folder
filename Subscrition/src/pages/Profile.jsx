@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,7 +29,7 @@ const Profile = () => {
                 // GET PROFILE
                 // =========================
                 const profileResponse = await axios.get(
-                    "http://localhost:5000/api/users/getProfile",
+                    "https://subflow-backend-jjsk.onrender.com/api/users/getProfile",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -60,7 +59,7 @@ const Profile = () => {
                 // =========================
                 try {
                     const subscriptionResponse = await axios.get(
-                        "http://localhost:5000/api/subscription/my-subscription",
+                        "https://subflow-backend-jjsk.onrender.com/api/subscription/my-subscription",
                         {
                             headers: {
                                 Authorization: `Bearer ${token}`,
