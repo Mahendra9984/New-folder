@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Setting.css";
@@ -51,7 +50,7 @@ const Settings = () => {
       const token = localStorage.getItem("token");
 
       const response = await axios.put(
-        "http://localhost:5000/api/users/update-password",
+        "https://subflow-backend-jjsk.onrender.com/api/users/update-password",
         {
           currentPassword,
           newPassword,
