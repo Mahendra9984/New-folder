@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import "./SecurityDashboard.css";
 
-const API = "http://localhost:5000/api/users";
+const API = "https://subflow-backend-jjsk.onrender.com/api/users";
 
 const SecurityDashboard = () => {
     const { t } = useTranslation();
