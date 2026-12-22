@@ -19,7 +19,7 @@ const Register = ({ onClose, onLogin }) => {
     const [showPassword, setShowPassword] = useState(false);
 
 
-    // ================= REGISTER =================
+    // ================= REGISTER =================//
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -89,7 +89,7 @@ const Register = ({ onClose, onLogin }) => {
     };
 
 
-    // ================= LOGIN =================
+    // ================= LOGIN =================//
 
     const handleLogin = () => {
 
@@ -101,7 +101,7 @@ const Register = ({ onClose, onLogin }) => {
     };
 
 
-    // ================= COMPONENT UI =================
+    // ================= COMPONENT UI =================//
 
     return (
 
