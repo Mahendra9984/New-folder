@@ -416,8 +416,7 @@ const MYSubscription = () => {
 
                     <ul className="menu-3">
 
-                        <li onClick={()=>{ navigate("/Setting"}}>{t("settings")}</li>
-
+                      
                         <li
                             onClick={() => {
                                 localStorage.removeItem("token");
