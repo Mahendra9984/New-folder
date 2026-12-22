@@ -238,7 +238,7 @@ const Navbar = ({ search = "", setSearch }) => {
         try {
             // STEP 1: Send OTP to registered email
             const response = await fetch(
-                "http://localhost:5000/api/users/language-otp",
+                "https://subflow-backend-jjsk.onrender.com/api/users/language-otp",
                 {
                     method: "POST",
                     headers: {
@@ -272,7 +272,7 @@ const Navbar = ({ search = "", setSearch }) => {
 
             // STEP 3: Verify OTP
             const verifyResponse = await fetch(
-                "http://localhost:5000/api/users/verify-language-otp",
+                "https://subflow-backend-jjsk.onrender.com/api/users/verify-language-otp",
                 {
                     method: "POST",
                     headers: {
