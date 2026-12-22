@@ -1,4 +1,4 @@
-\import React, { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Setting.css";
 import axios from "axios";
