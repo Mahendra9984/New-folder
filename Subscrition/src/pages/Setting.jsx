@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+\import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Setting.css";
 import axios from "axios";
@@ -111,14 +111,14 @@ const Settings = () => {
           <div className="settings-card-header">
             <div className="settings-icon">🔐</div>
             <div>
-              <h2>{t("changePassword")}</h2>
-              <p>{t("updateAccountPassword")}</p>
+              <h2>{t("Change Password")}</h2>
+              <p>{t("Update Account Password")}</p>
             </div>
           </div>
 
           <form onSubmit={handleUpdatePassword}>
             <div className="setting-field">
-              <label>{t("currentPassword")}</label>
+              <label>{t("Current Password")}</label>
 
               <div className="password-wrapper">
                 <input
@@ -141,7 +141,7 @@ const Settings = () => {
 
             <div className="account-info-grid">
               <div className="setting-field">
-                <label>{t("newPassword")}</label>
+                <label>{t("New Password")}</label>
                 <input
                   type={showPassword ? "text" : "password"}
                   name="newPassword"
@@ -152,7 +152,7 @@ const Settings = () => {
               </div>
 
               <div className="setting-field">
-                <label>{t("confirmNewPassword")}</label>
+                <label>{t("Confirm NewPassword")}</label>
                 <input
                   type={showPassword ? "text" : "password"}
                   name="confirmPassword"
@@ -167,7 +167,7 @@ const Settings = () => {
               type="submit"
               className="update-password-btn"
             >
-              {t("updatePassword")}
+              {t("Update Password")}
             </button>
           </form>
         </div>
@@ -177,8 +177,8 @@ const Settings = () => {
           <div className="settings-card-header">
             <div className="settings-icon">🔔</div>
             <div>
-              <h2>{t("notifications")}</h2>
-              <p>{t("controlNotifications")}</p>
+              <h2>{t("Notifications")}</h2>
+              <p>{t("Control Notifications")}</p>
             </div>
           </div>
 
