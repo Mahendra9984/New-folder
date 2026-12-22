@@ -1,27 +1,74 @@
 import "dotenv/config";
 
+import { BrevoClient } from "@getbrevo/brevo";
+
 import Subscription from "../models/Subscription.js";
 import User from "../models/User.js";
 import PDFDocument from "pdfkit";
-import nodemailer from "nodemailer";
 
 // =====================================================
-// EMAIL TRANSPORTER
+// BREVO EMAIL CONFIGURATION
 // =====================================================
 
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
+const brevo = new BrevoClient({
+    apiKey: process.env.BREVO_API_KEY
 });
+
+// Verified sender email in Brevo
+const senderEmail =
+    process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_USER;
+
+// =====================================================
+// SEND EMAIL USING BREVO
+// =====================================================
+
+const sendEmail = async ({
+    to,
+    subject,
+    html,
+    attachments = []
+}) => {
+
+    if (!process.env.BREVO_API_KEY) {
+        throw new Error("BREVO_API_KEY is missing");
+    }
+
+    if (!senderEmail) {
+        throw new Error("BREVO_SENDER_EMAIL is missing");
+    }
+
+    return await brevo.transactionalEmails.sendTransacEmail({
+
+        sender: {
+            name: "SubFlow",
+            email: senderEmail
+        },
+
+        to: [
+            {
+                email: to
+            }
+        ],
+
+        subject,
+
+        htmlContent: html,
+
+        attachment: attachments.map(file => ({
+            name: file.filename,
+            content: file.content.toString("base64")
+        }))
+
+    });
+};
+
 
 // =====================================================
 // GENERATE INVOICE PDF BUFFER
 // =====================================================
 
 const generateInvoiceBuffer = (subscription) => {
+
     return new Promise((resolve, reject) => {
 
         const doc = new PDFDocument({
@@ -30,25 +77,19 @@ const generateInvoiceBuffer = (subscription) => {
 
         const chunks = [];
 
-        // PDF data collect hoga
-        doc.on("data", (chunk) => {
+        doc.on("data", chunk => {
             chunks.push(chunk);
         });
 
-        // PDF complete hone par Buffer banega
         doc.on("end", () => {
-            const buffer = Buffer.concat(chunks);
-            resolve(buffer);
+            resolve(Buffer.concat(chunks));
         });
 
-        // PDF error
-        doc.on("error", (error) => {
+        doc.on("error", error => {
             reject(error);
         });
 
-        // =====================================================
         // INVOICE HEADER
-        // =====================================================
 
         doc
             .fontSize(28)
@@ -59,44 +100,32 @@ const generateInvoiceBuffer = (subscription) => {
 
         doc.moveDown(2);
 
-        // =====================================================
         // INVOICE INFORMATION
-        // =====================================================
 
         doc
             .fontSize(11)
             .font("Helvetica")
-            .text(
-                `Invoice ID: ${subscription._id}`
-            );
+            .text(`Invoice ID: ${subscription._id}`);
 
         doc.text(
             `Invoice Date: ${
                 subscription.startDate
-                    ? new Date(
-                        subscription.startDate
-                    ).toLocaleDateString("en-IN")
+                    ? new Date(subscription.startDate).toLocaleDateString("en-IN")
                     : "N/A"
             }`
         );
 
         doc.text(
-            `Payment ID: ${
-                subscription.paymentId || "N/A"
-            }`
+            `Payment ID: ${subscription.paymentId || "N/A"}`
         );
 
         doc.text(
-            `Order ID: ${
-                subscription.orderId || "N/A"
-            }`
+            `Order ID: ${subscription.orderId || "N/A"}`
         );
 
         doc.moveDown(2);
 
-        // =====================================================
         // BILLING INFORMATION
-        // =====================================================
 
         doc
             .fontSize(16)
@@ -108,35 +137,23 @@ const generateInvoiceBuffer = (subscription) => {
         doc
             .fontSize(11)
             .font("Helvetica")
-            .text(
-                `Name: ${
-                    subscription.user?.name || "N/A"
-                }`
-            );
+            .text(`Name: ${subscription.user?.name || "N/A"}`);
 
         doc.text(
-            `Email: ${
-                subscription.user?.email || "N/A"
-            }`
+            `Email: ${subscription.user?.email || "N/A"}`
         );
 
         doc.text(
-            `Phone: ${
-                subscription.user?.phone || "N/A"
-            }`
+            `Phone: ${subscription.user?.phone || "N/A"}`
         );
 
         doc.text(
-            `Address: ${
-                subscription.user?.address || "N/A"
-            }`
+            `Address: ${subscription.user?.address || "N/A"}`
         );
 
         doc.moveDown(2);
 
-        // =====================================================
         // SUBSCRIPTION DETAILS
-        // =====================================================
 
         doc
             .fontSize(16)
@@ -148,22 +165,16 @@ const generateInvoiceBuffer = (subscription) => {
         doc
             .fontSize(11)
             .font("Helvetica")
-            .text(
-                `Plan: ${subscription.plan}`
-            );
+            .text(`Plan: ${subscription.plan}`);
 
         doc.text(
-            `Billing Cycle: ${
-                subscription.billingCycle || "Monthly"
-            }`
+            `Billing Cycle: ${subscription.billingCycle || "Monthly"}`
         );
 
         doc.text(
             `Start Date: ${
                 subscription.startDate
-                    ? new Date(
-                        subscription.startDate
-                    ).toLocaleDateString("en-IN")
+                    ? new Date(subscription.startDate).toLocaleDateString("en-IN")
                     : "N/A"
             }`
         );
@@ -171,22 +182,16 @@ const generateInvoiceBuffer = (subscription) => {
         doc.text(
             `Expiry Date: ${
                 subscription.expiryDate
-                    ? new Date(
-                        subscription.expiryDate
-                    ).toLocaleDateString("en-IN")
+                    ? new Date(subscription.expiryDate).toLocaleDateString("en-IN")
                     : "N/A"
             }`
         );
 
-        doc.text(
-            `Status: ${subscription.status}`
-        );
+        doc.text(`Status: ${subscription.status}`);
 
         doc.moveDown(2);
 
-        // =====================================================
         // PAYMENT DETAILS
-        // =====================================================
 
         doc
             .fontSize(16)
@@ -198,17 +203,13 @@ const generateInvoiceBuffer = (subscription) => {
         doc
             .fontSize(11)
             .font("Helvetica")
-            .text(
-                `Amount Paid: Rs.${subscription.amount}`
-            );
+            .text(`Amount Paid: Rs.${subscription.amount}`);
 
         doc.text("Payment Status: Paid");
 
         doc.moveDown(2);
 
-        // =====================================================
         // TOTAL
-        // =====================================================
 
         doc
             .fontSize(16)
@@ -222,9 +223,7 @@ const generateInvoiceBuffer = (subscription) => {
 
         doc.moveDown(3);
 
-        // =====================================================
         // FOOTER
-        // =====================================================
 
         doc
             .fontSize(10)
@@ -243,9 +242,10 @@ const generateInvoiceBuffer = (subscription) => {
             }
         );
 
-        // PDF complete
         doc.end();
+
     });
+
 };
 
 
@@ -265,43 +265,38 @@ export const createSubscription = async (req, res) => {
             billingCycle
         } = req.body;
 
-
-        // =====================================================
-        // CHECK REQUIRED FIELDS
-        // =====================================================
+        // REQUIRED FIELDS
 
         if (
             !plan ||
-            !amount ||
+            amount == null ||
             !paymentId ||
             !orderId ||
             !billingCycle
         ) {
+
             return res.status(400).json({
                 success: false,
                 message: "Some subscription details are missing"
             });
+
         }
 
-
-        // =====================================================
-        // CHECK BILLING CYCLE
-        // =====================================================
+        // BILLING CYCLE VALIDATION
 
         if (
             billingCycle !== "monthly" &&
             billingCycle !== "yearly"
         ) {
+
             return res.status(400).json({
                 success: false,
                 message: "Invalid billing cycle"
             });
+
         }
 
-
-        // =====================================================
         // CHECK EXISTING ACTIVE SUBSCRIPTION
-        // =====================================================
 
         const existingSubscription =
             await Subscription.findOne({
@@ -310,17 +305,16 @@ export const createSubscription = async (req, res) => {
             });
 
         if (existingSubscription) {
+
             return res.status(409).json({
                 success: false,
                 message: "Your Subscription is Active",
                 subscription: existingSubscription
             });
+
         }
 
-
-        // =====================================================
         // CALCULATE DATES
-        // =====================================================
 
         const startDate = new Date();
 
@@ -340,37 +334,31 @@ export const createSubscription = async (req, res) => {
 
         }
 
-
-        // =====================================================
         // CREATE SUBSCRIPTION
-        // =====================================================
 
-        const subscription =
-            await Subscription.create({
+        const subscription = await Subscription.create({
 
-                user: req.user,
+            user: req.user,
 
-                plan,
+            plan,
 
-                amount,
+            amount,
 
-                paymentId,
+            paymentId,
 
-                orderId,
+            orderId,
 
-                billingCycle,
+            billingCycle,
 
-                startDate,
+            startDate,
 
-                expiryDate,
+            expiryDate,
 
-                status: "active"
-            });
+            status: "active"
 
+        });
 
-        // =====================================================
-        // GET USER DETAILS FOR EMAIL + INVOICE
-        // =====================================================
+        // GET USER DETAILS
 
         const populatedSubscription =
             await Subscription.findById(
@@ -380,26 +368,21 @@ export const createSubscription = async (req, res) => {
                 "name email phone address"
             );
 
-
-        // =====================================================
         // SEND CONFIRMATION EMAIL
-        // =====================================================
 
         let emailSent = false;
 
         try {
 
-            // Generate invoice PDF as Buffer
             const invoiceBuffer =
                 await generateInvoiceBuffer(
                     populatedSubscription
                 );
 
+            const userName =
+                populatedSubscription.user.name || "User";
 
-            // Send email
-            await transporter.sendMail({
-
-                from: process.env.EMAIL_USER,
+            await sendEmail({
 
                 to: populatedSubscription.user.email,
 
@@ -413,16 +396,12 @@ export const createSubscription = async (req, res) => {
 
                         <p>
                             Hello
-                            <strong>
-                                ${populatedSubscription.user.name}
-                            </strong>,
+                            <strong>${userName}</strong>,
                         </p>
 
                         <p>
                             Your
-                            <strong>
-                                ${populatedSubscription.plan}
-                            </strong>
+                            <strong>${populatedSubscription.plan}</strong>
                             subscription has been successfully activated.
                         </p>
 
@@ -491,50 +470,43 @@ export const createSubscription = async (req, res) => {
                         filename:
                             `invoice-${populatedSubscription._id}.pdf`,
 
-                        content: invoiceBuffer,
-
-                        contentType: "application/pdf"
+                        content: invoiceBuffer
                     }
                 ]
-            });
 
+            });
 
             emailSent = true;
 
             console.log(
-                "✅ Subscription confirmation email sent to:",
+                "Subscription confirmation email sent:",
                 populatedSubscription.user.email
             );
 
         } catch (emailError) {
 
             console.error(
-                "❌ Confirmation email failed:",
+                "Confirmation email failed:",
                 emailError
             );
 
         }
 
-
-        // =====================================================
         // SUCCESS RESPONSE
-        // =====================================================
 
         return res.status(201).json({
 
             success: true,
 
-            message:
-                emailSent
-                    ? "Subscription created and confirmation email sent successfully"
-                    : "Subscription created successfully, but confirmation email could not be sent",
+            message: emailSent
+                ? "Subscription created and confirmation email sent successfully"
+                : "Subscription created successfully, but confirmation email could not be sent",
 
             subscription,
 
             emailSent
 
         });
-
 
     } catch (error) {
 
@@ -547,8 +519,7 @@ export const createSubscription = async (req, res) => {
 
             success: false,
 
-            message:
-                "Subscription creation failed"
+            message: "Subscription creation failed"
 
         });
 
@@ -577,28 +548,16 @@ export const getMySubscription = async (req, res) => {
                 "name email phone address"
             );
 
-
-        // =====================================================
-        // SUBSCRIPTION NOT FOUND
-        // =====================================================
-
         if (!subscription) {
 
             return res.status(404).json({
-
                 success: false,
-
-                message:
-                    "Subscription not found"
-
+                message: "Subscription not found"
             });
 
         }
 
-
-        // =====================================================
         // CHECK EXPIRY
-        // =====================================================
 
         const now = new Date();
 
@@ -614,21 +573,15 @@ export const getMySubscription = async (req, res) => {
 
         }
 
-
-        // =====================================================
         // ACTIVE SUBSCRIPTION
-        // =====================================================
 
-        if (
-            subscription.status === "active"
-        ) {
+        if (subscription.status === "active") {
 
             return res.status(200).json({
 
                 success: true,
 
-                message:
-                    "Your subscription is active",
+                message: "Your subscription is active",
 
                 subscription
 
@@ -636,22 +589,17 @@ export const getMySubscription = async (req, res) => {
 
         }
 
-
-        // =====================================================
         // EXPIRED / INACTIVE
-        // =====================================================
 
         return res.status(404).json({
 
             success: false,
 
-            message:
-                "Your subscription is inactive",
+            message: "Your subscription is inactive",
 
             subscription
 
         });
-
 
     } catch (error) {
 
@@ -664,8 +612,7 @@ export const getMySubscription = async (req, res) => {
 
             success: false,
 
-            message:
-                "Failed to fetch subscription"
+            message: "Failed to fetch subscription"
 
         });
 
@@ -690,7 +637,6 @@ export const getPaymentHistory = async (req, res) => {
                 startDate: -1
             });
 
-
         return res.json({
 
             success: true,
@@ -698,7 +644,6 @@ export const getPaymentHistory = async (req, res) => {
             payments
 
         });
-
 
     } catch (error) {
 
@@ -711,8 +656,7 @@ export const getPaymentHistory = async (req, res) => {
 
             success: false,
 
-            message:
-                "Payment History not fetched"
+            message: "Payment History not fetched"
 
         });
 
@@ -734,10 +678,7 @@ export const updateProfile = async (req, res) => {
             address
         } = req.body;
 
-
-        const user =
-            await User.findById(req.user);
-
+        const user = await User.findById(req.user);
 
         if (!user) {
 
@@ -745,13 +686,11 @@ export const updateProfile = async (req, res) => {
 
                 success: false,
 
-                message:
-                    "User not found"
+                message: "User not found"
 
             });
 
         }
-
 
         user.phone = phone || "";
 
@@ -759,16 +698,13 @@ export const updateProfile = async (req, res) => {
 
         await user.save();
 
-
         return res.status(200).json({
 
             success: true,
 
-            message:
-                "Profile updated successfully"
+            message: "Profile updated successfully"
 
         });
-
 
     } catch (error) {
 
@@ -781,8 +717,7 @@ export const updateProfile = async (req, res) => {
 
             success: false,
 
-            message:
-                "Profile update failed"
+            message: "Profile update failed"
 
         });
 
@@ -803,10 +738,7 @@ export const DownloadInvoice = async (req, res) => {
             paymentId
         } = req.params;
 
-
-        // =====================================================
         // FIND SUBSCRIPTION
-        // =====================================================
 
         const subscription =
             await Subscription.findOne({
@@ -821,291 +753,36 @@ export const DownloadInvoice = async (req, res) => {
                 "name email phone address"
             );
 
-
         if (!subscription) {
 
             return res.status(404).json({
 
                 success: false,
 
-                message:
-                    "Invoice not found"
+                message: "Invoice not found"
 
             });
 
         }
 
+        // GENERATE PDF BUFFER
 
-        // =====================================================
-        // CREATE PDF
-        // =====================================================
+        const invoiceBuffer =
+            await generateInvoiceBuffer(subscription);
 
-        const doc =
-            new PDFDocument({
-                margin: 50
-            });
-
+        // SEND PDF RESPONSE
 
         res.setHeader(
             "Content-Type",
             "application/pdf"
         );
 
-
         res.setHeader(
             "Content-Disposition",
             `attachment; filename=invoice-${subscription._id}.pdf`
         );
 
-
-        doc.pipe(res);
-
-
-        // =====================================================
-        // INVOICE HEADER
-        // =====================================================
-
-        doc
-            .fontSize(28)
-            .font("Helvetica-Bold")
-            .text(
-                "SubFlow",
-                {
-                    align: "center"
-                }
-            );
-
-
-        doc.moveDown(2);
-
-
-        // =====================================================
-        // INVOICE INFORMATION
-        // =====================================================
-
-        doc
-            .fontSize(11)
-            .font("Helvetica")
-            .text(
-                `Invoice ID: ${subscription._id}`
-            );
-
-
-        doc.text(
-            `Invoice Date: ${
-                subscription.startDate
-                    ? new Date(
-                        subscription.startDate
-                    ).toLocaleDateString("en-IN")
-                    : "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Payment ID: ${
-                subscription.paymentId || "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Order ID: ${
-                subscription.orderId || "N/A"
-            }`
-        );
-
-
-        doc.moveDown(2);
-
-
-        // =====================================================
-        // BILLING INFORMATION
-        // =====================================================
-
-        doc
-            .fontSize(16)
-            .font("Helvetica-Bold")
-            .text(
-                "Billing Information"
-            );
-
-
-        doc.moveDown(0.5);
-
-
-        doc
-            .fontSize(11)
-            .font("Helvetica")
-            .text(
-                `Name: ${
-                    subscription.user?.name || "N/A"
-                }`
-            );
-
-
-        doc.text(
-            `Email: ${
-                subscription.user?.email || "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Phone: ${
-                subscription.user?.phone || "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Address: ${
-                subscription.user?.address || "N/A"
-            }`
-        );
-
-
-        doc.moveDown(2);
-
-
-        // =====================================================
-        // SUBSCRIPTION DETAILS
-        // =====================================================
-
-        doc
-            .fontSize(16)
-            .font("Helvetica-Bold")
-            .text(
-                "Subscription Details"
-            );
-
-
-        doc.moveDown(0.5);
-
-
-        doc
-            .fontSize(11)
-            .font("Helvetica")
-            .text(
-                `Plan: ${subscription.plan}`
-            );
-
-
-        doc.text(
-            `Billing Cycle: ${
-                subscription.billingCycle || "Monthly"
-            }`
-        );
-
-
-        doc.text(
-            `Start Date: ${
-                subscription.startDate
-                    ? new Date(
-                        subscription.startDate
-                    ).toLocaleDateString("en-IN")
-                    : "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Expiry Date: ${
-                subscription.expiryDate
-                    ? new Date(
-                        subscription.expiryDate
-                    ).toLocaleDateString("en-IN")
-                    : "N/A"
-            }`
-        );
-
-
-        doc.text(
-            `Status: ${subscription.status}`
-        );
-
-
-        doc.moveDown(2);
-
-
-        // =====================================================
-        // PAYMENT DETAILS
-        // =====================================================
-
-        doc
-            .fontSize(16)
-            .font("Helvetica-Bold")
-            .text(
-                "Payment Details"
-            );
-
-
-        doc.moveDown(0.5);
-
-
-        doc
-            .fontSize(11)
-            .font("Helvetica")
-            .text(
-                `Amount Paid: Rs.${subscription.amount}`
-            );
-
-
-        doc.text(
-            "Payment Status: Paid"
-        );
-
-
-        doc.moveDown(2);
-
-
-        // =====================================================
-        // TOTAL
-        // =====================================================
-
-        doc
-            .fontSize(16)
-            .font("Helvetica-Bold")
-            .text(
-                `Total Paid: Rs.${subscription.amount}`,
-                {
-                    align: "right"
-                }
-            );
-
-
-        doc.moveDown(3);
-
-
-        // =====================================================
-        // FOOTER
-        // =====================================================
-
-        doc
-            .fontSize(10)
-            .font("Helvetica")
-            .text(
-                "Thank you for choosing SubFlow.",
-                {
-                    align: "center"
-                }
-            );
-
-
-        doc.text(
-            "This is a computer generated invoice.",
-            {
-                align: "center"
-            }
-        );
-
-
-        // =====================================================
-        // FINISH PDF
-        // =====================================================
-
-        doc.end();
-
+        return res.status(200).send(invoiceBuffer);
 
     } catch (error) {
 
@@ -1118,8 +795,7 @@ export const DownloadInvoice = async (req, res) => {
 
             success: false,
 
-            message:
-                "Failed to generate invoice"
+            message: "Failed to generate invoice"
 
         });
 
