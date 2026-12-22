@@ -78,7 +78,7 @@ const MYSubscription = () => {
                 }
 
                 const response = await axios.get(
-                    "http://localhost:5000/api/subscription/Paymenthistory",
+                    "https://subflow-backend-jjsk.onrender.com/api/subscription/Paymenthistory",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -115,7 +115,7 @@ const MYSubscription = () => {
                 }
 
                 const response = await axios.get(
-                    "http://localhost:5000/api/users/getProfile",
+                    "https://subflow-backend-jjsk.onrender.com/api/users/getProfile",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -173,7 +173,7 @@ const MYSubscription = () => {
             }
 
             const response = await axios.get(
-                `http://localhost:5000/api/subscription/DownloadInvoice/${paymentId}`,
+                `https://subflow-backend-jjsk.onrender.com/api/subscription/DownloadInvoice/${paymentId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
