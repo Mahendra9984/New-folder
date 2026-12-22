@@ -342,10 +342,10 @@ const MYSubscription = () => {
     if (!subscription) {
         return (
             <div className="subscription-empty">
-                <h1>{t("noActiveSubscription")}</h1>
+                <h1>{t("no Active Subscription")}</h1>
 
                 <p>
-                    {t("noActiveSubscriptionMessage")}
+                    {t("no Active Subscription Message")}
                 </p>
 
                 <button
@@ -416,7 +416,7 @@ const MYSubscription = () => {
 
                     <ul className="menu-3">
 
-                        <li>{t("settings")}</li>
+                        <li onClick={()=>{ navigate("/Setting"}}>{t("settings")}</li>
 
                         <li
                             onClick={() => {
@@ -436,10 +436,10 @@ const MYSubscription = () => {
 
             <div className="text">
 
-                <h1>{t("mySubscription")}</h1>
+                <h1>{t("My Subscription")}</h1>
 
                 <p>
-                    {t("manageSubscriptionBillingPayments")}
+                    {t("Manage Subscription Billing Payments")}
                 </p>
 
                 {/* CURRENT PLAN */}
@@ -713,7 +713,7 @@ const MYSubscription = () => {
                                                 colSpan="5"
                                                 className="no-payment"
                                             >
-                                                {t("noPaymentHistory")}
+                                                {t("no Payment History")}
                                             </td>
 
                                         </tr>
@@ -788,22 +788,22 @@ const MYSubscription = () => {
 
                         <div className="D10">
 
-                            <h1>{t("needHelp")}</h1>
+                            <h1>{t("Need Help")}</h1>
 
                             <p>
-                                {t("subscriptionSupportMessage")}
+                                {t("Subscription Support Message")}
                             </p>
 
                             <div className="bt0">
 
                                 <button className="bt1">
-                                    {t("contactSupport")}
+                                    {t("contact Support")}
                                 </button>
 
                             </div>
 
                             <p>
-                                {t("supportReplyTime")}
+                                {t("support Reply Time")}
                             </p>
 
                         </div>
