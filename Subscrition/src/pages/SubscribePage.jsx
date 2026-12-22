@@ -340,7 +340,7 @@ const SubscribePage = () => {
 
                 const subscriptionCheck =
                     await axios.get(
-                        "http://localhost:5000/api/subscription/my-subscription",
+                        "https://subflow-backend-jjsk.onrender.com/api/subscription/my-subscription",
                         {
                             headers: {
                                 Authorization:
