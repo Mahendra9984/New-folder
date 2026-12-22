@@ -32,17 +32,17 @@ const Settings = () => {
     const { currentPassword, newPassword, confirmPassword } = passwordData;
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      alert(t("fillAllPasswordFields"));
+      alert(t("Fill All Password Fields"));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      alert(t("passwordMismatch"));
+      alert(t("Password Mismatch"));
       return;
     }
 
     if (newPassword.length < 6) {
-      alert(t("passwordMinLength"));
+      alert(t("Password MinLength"));
       return;
     }
 
@@ -75,7 +75,7 @@ const Settings = () => {
       console.log("Update Password error:", error);
       alert(
         error.response?.data?.message ||
-        t("updatePasswordError")
+        t("Update Password Error")
       );
     }
   };
@@ -93,7 +93,7 @@ const Settings = () => {
       <div className="settings-header">
         <div>
           <h1>{t("settings")}</h1>
-          <p>{t("manageAccountPreferences")}</p>
+          <p>{t("Manage Account Preferences")}</p>
         </div>
 
         <button
@@ -184,8 +184,8 @@ const Settings = () => {
 
           <div className="setting-option">
             <div>
-              <h3>{t("pushNotifications")}</h3>
-              <p>{t("receiveAccountNotifications")}</p>
+              <h3>{t("Push Notifications")}</h3>
+              <p>{t("Receive Account Notifications")}</p>
             </div>
 
             <label className="switch">
@@ -200,8 +200,8 @@ const Settings = () => {
 
           <div className="setting-option">
             <div>
-              <h3>{t("emailUpdates")}</h3>
-              <p>{t("receiveEmailUpdates")}</p>
+              <h3>{t("Email Updates")}</h3>
+              <p>{t("Receive Email Updates")}</p>
             </div>
 
             <label className="switch">
@@ -220,8 +220,8 @@ const Settings = () => {
           <div className="settings-card-header">
             <div className="settings-icon">💳</div>
             <div>
-              <h2>{t("subscriptionBilling")}</h2>
-              <p>{t("manageSubscriptionPayment")}</p>
+              <h2>{t("Subscription Billing")}</h2>
+              <p>{t("Manage Subscription Payment")}</p>
             </div>
           </div>
 
@@ -233,8 +233,8 @@ const Settings = () => {
             >
               <span>📋</span>
               <div>
-                <strong>{t("mySubscription")}</strong>
-                <small>{t("viewPlanPaymentHistory")}</small>
+                <strong>{t("My Subscription")}</strong>
+                <small>{t("View Plan PaymentHistory")}</small>
               </div>
             </button>
 
@@ -245,8 +245,8 @@ const Settings = () => {
             >
               <span>⭐</span>
               <div>
-                <strong>{t("upgradePlan")}</strong>
-                <small>{t("explorePremiumPlans")}</small>
+                <strong>{t("Upgrade Plan")}</strong>
+                <small>{t("Explore PremiumPlans")}</small>
               </div>
             </button>
           </div>
@@ -256,7 +256,7 @@ const Settings = () => {
         <div className="danger-card">
           <div>
             <h2>{t("logout")}</h2>
-            <p>{t("signOutAccount")}</p>
+            <p>{t("Sign Out Account")}</p>
           </div>
 
           <button
