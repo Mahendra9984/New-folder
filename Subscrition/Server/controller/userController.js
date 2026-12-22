@@ -2,25 +2,33 @@ import "dotenv/config";
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import nodemailer from "nodemailer";
 import crypto from "crypto";
-import { saveLoginHistory , saveFailedLogin} from "./SecurityController.js";
-// ================= EMAIL TRANSPORTER =================
+import { saveLoginHistory, saveFailedLogin} from "./SecurityController.js";
+import { BrevoClient } from "@getbrevo/brevo";
 
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
+// ================= BREVO CONFIGURATION =================
+
+const brevo = new BrevoClient({
+    apiKey: process.env.BREVO_API_KEY
 });
 
-// Check email configuration
-if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.error("❌ EMAIL_USER or EMAIL_PASS is missing in .env");
-} else {
-    console.log("✅ Email credentials loaded");
-}
+// Common function to send all emails using Brevo API
+const sendBrevoEmail = async (to, subject, textContent, htmlContent) => {
+    if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
+        throw new Error("Brevo email configuration is missing");
+    }
+
+    return await brevo.transactionalEmails.sendTransacEmail({
+        sender: {
+            name: "SubFlow",
+            email: process.env.BREVO_SENDER_EMAIL
+        },
+        to: [{ email: to }],
+        subject,
+        textContent,
+        htmlContent
+    });
+};
 
 // ================= REGISTER =================
 
@@ -101,16 +109,6 @@ const sendOtp = async (req, res) => {
             });
         }
 
-        // Check email credentials
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            console.error("❌ EMAIL credentials are missing");
-
-            return res.status(500).json({
-                success: false,
-                message: "Email configuration is missing"
-            });
-        }
-
         const cleanEmail = email.trim().toLowerCase();
 
         const user = await User.findOne({
@@ -124,30 +122,29 @@ const sendOtp = async (req, res) => {
             });
         }
 
-        // Generate 6 digit OTP
-        const otp = Math.floor(
-            100000 + Math.random() * 900000
-        );
+        const otp = crypto.randomInt(100000, 1000000).toString();
 
-        console.log("LOGIN OTP:", otp);
-
-        user.otp = otp.toString();
-
-        // OTP valid for 2 minutes
-        user.otpExpire = new Date(
-            Date.now() + 2 * 60 * 1000
-        );
+        user.otp = otp;
+        user.otpExpire = new Date(Date.now() + 2 * 60 * 1000);
 
         await user.save();
 
-        await transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            to: cleanEmail,
-            subject: "Your Login OTP",
-            text: `Your OTP is ${ otp }. It is valid for 2 minutes.`
-        });
+        await sendBrevoEmail(
+            cleanEmail,
+            "Your Login OTP - SubFlow",
+            `Your OTP is ${otp}. It is valid for 2 minutes.`,
+            `
+                <div style="font-family:Arial,sans-serif;padding:20px">
+                    <h2>SubFlow Login Verification</h2>
+                    <p>Your login OTP is:</p>
+                    <h1 style="letter-spacing:5px">${otp}</h1>
+                    <p>This OTP is valid for 2 minutes.</p>
+                    <p>Do not share this OTP with anyone.</p>
+                </div>
+            `
+        );
 
-        console.log("✅ OTP EMAIL SENT TO:", cleanEmail);
+        console.log("LOGIN OTP EMAIL SENT TO:", cleanEmail);
 
         return res.status(200).json({
             success: true,
@@ -190,7 +187,6 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // Password check
         const isMatch = await bcrypt.compare(
             password,
             user.password
@@ -198,13 +194,13 @@ const loginUser = async (req, res) => {
 
         if (!isMatch) {
             await saveFailedLogin(req, user);
+
             return res.status(401).json({
                 success: false,
                 message: "Invalid password"
             });
         }
 
-        // OTP check
         if (!user.otp || user.otp !== otp.toString()) {
             return res.status(401).json({
                 success: false,
@@ -212,25 +208,20 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // OTP expiry check
-        if (
-            !user.otpExpire ||
-            user.otpExpire < new Date()
-        ) {
+        if (!user.otpExpire || user.otpExpire < new Date()) {
             return res.status(401).json({
                 success: false,
                 message: "OTP expired"
             });
         }
 
-        // Clear OTP after successful login
         user.otp = undefined;
         user.otpExpire = undefined;
 
         await user.save();
+
         const loginHistory = await saveLoginHistory(req, user);
 
-        // JWT token
         const token = jwt.sign(
             {
                 id: user._id,
@@ -296,10 +287,7 @@ const verifyOtp = async (req, res) => {
             });
         }
 
-        if (
-            !user.otpExpire ||
-            user.otpExpire < new Date()
-        ) {
+        if (!user.otpExpire || user.otpExpire < new Date()) {
             return res.status(401).json({
                 success: false,
                 message: "OTP expired"
@@ -326,18 +314,6 @@ const verifyOtp = async (req, res) => {
     }
 };
 
-// arrow function
-// try block
-// email aur otp  lo req.bidy se
-// email aur otp n mile to 400 chlao
-
-// for btao ki email humare sare lowercase mew rhenge
-// fir existing email check kro ki hai y nhi
-// ab check ki agr user n mile to 404 chlao
-//!user.otp || user.otp !== otp.toString() agr tp n match kre to ye chlao
-// agr otp expire  ho jaye to !user.otpExpire user.otpExpire < new Date() 401 chlao
-// db me save kro aur eske bdd successfull response chla do
-
 // ================= PROFILE =================
 
 const getProfile = async (req, res) => {
@@ -346,6 +322,7 @@ const getProfile = async (req, res) => {
             .select(
                 "-password -otp -otpExpire -languageOtpHash -languageOtpExpire -pendingLanguage"
             );
+
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -419,7 +396,6 @@ const updateProfile = async (req, res) => {
 
         await user.save();
 
-        // Check profile completion
         const isProfileComplete =
             user.name &&
             user.email &&
@@ -430,15 +406,18 @@ const updateProfile = async (req, res) => {
         let rewardMessage = "";
 
         if (isProfileComplete && !user.profileCompletionRewardClaimed) {
-
             const rewardedUser = await User.findOneAndUpdate(
                 {
                     _id: req.user,
                     profileCompletionRewardClaimed: false
                 },
                 {
-                    $set: { profileCompletionRewardClaimed: true },
-                    $inc: { reputation: 10 }
+                    $set: {
+                        profileCompletionRewardClaimed: true
+                    },
+                    $inc: {
+                        reputation: 10
+                    }
                 },
                 { new: true }
             );
@@ -450,7 +429,8 @@ const updateProfile = async (req, res) => {
 
         const updatedUser = await User.findById(req.user)
             .select("-password -otp -otpExpire");
-        if (!user) {
+
+        if (!updatedUser) {
             return res.status(404).json({
                 success: false,
                 message: "User not found"
@@ -483,11 +463,7 @@ const updatePassword = async (req, res) => {
             confirmPassword
         } = req.body;
 
-        if (
-            !currentPassword ||
-            !newPassword ||
-            !confirmPassword
-        ) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
@@ -517,7 +493,6 @@ const updatePassword = async (req, res) => {
             });
         }
 
-        // Current password check
         const isMatch = await bcrypt.compare(
             currentPassword,
             user.password
@@ -530,7 +505,6 @@ const updatePassword = async (req, res) => {
             });
         }
 
-        // Hash new password
         const hashedPassword = await bcrypt.hash(
             newPassword,
             10
@@ -554,16 +528,13 @@ const updatePassword = async (req, res) => {
         });
     }
 };
-// for language 
-
-// ================= LANGUAGE OTP =================
-
 
 // ================= LANGUAGE OTP =================
 
 const allowedLanguage = ["en", "es", "hi", "pt", "zh", "fr"];
 
-// Generate and send language OTP
+// Generate and send language OTP using Brevo API
+
 const sendLanguageEmailOtp = async (user, language) => {
     const otp = crypto.randomInt(100000, 1000000).toString();
 
@@ -572,12 +543,11 @@ const sendLanguageEmailOtp = async (user, language) => {
         .update(otp)
         .digest("hex");
 
-    await transporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: user.email,
-        subject: "SubFlow Language Verification OTP",
-        text: `Your SubFlow language verification OTP is ${otp}. It is valid for 5 minutes. Do not share this OTP with anyone.`,
-        html: `
+    await sendBrevoEmail(
+        user.email,
+        "SubFlow Language Verification OTP",
+        `Your SubFlow language verification OTP is ${otp}. It is valid for 5 minutes. Do not share this OTP with anyone.`,
+        `
             <div style="font-family:Arial,sans-serif;padding:20px">
                 <h2>SubFlow Language Verification</h2>
                 <p>Your verification OTP is:</p>
@@ -586,7 +556,7 @@ const sendLanguageEmailOtp = async (user, language) => {
                 <p>Please do not share this OTP with anyone.</p>
             </div>
         `
-    });
+    );
 
     user.languageOtpHash = otpHash;
     user.languageOtpExpire = new Date(Date.now() + 5 * 60 * 1000);
@@ -621,13 +591,6 @@ const LnaguageOtp = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Registered email not found"
-            });
-        }
-
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            return res.status(500).json({
-                success: false,
-                message: "Email configuration is missing"
             });
         }
 
@@ -722,10 +685,8 @@ const verifyLanguageOtp = async (req, res) => {
             });
         }
 
-        // Update language after successful OTP verification
         user.language = selectedLanguage;
 
-        // Clear OTP details
         user.languageOtpHash = null;
         user.languageOtpExpire = null;
         user.pendingLanguage = null;
