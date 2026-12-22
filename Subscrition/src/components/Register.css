@@ -1,7 +1,10 @@
+/* =========================================
+   REGISTER POPUP OVERLAY
+========================================= */
+
 .register-popup-overlay {
     position: fixed;
     inset: 0;
-
     width: 100%;
     min-height: 100vh;
 
@@ -20,21 +23,22 @@
     overflow-y: auto;
 }
 
-
+/* =========================================
+   REGISTER POPUP
+========================================= */
 
 .register-popup {
     position: relative;
 
     width: 430px;
     max-width: 100%;
-
     max-height: calc(100vh - 40px);
+
     overflow-y: auto;
 
     padding: 35px 32px;
 
     background: #ffffff;
-
     border-radius: 20px;
 
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
@@ -44,11 +48,11 @@
     animation: registerPopup 0.35s ease;
 }
 
-
-
+/* =========================================
+   POPUP ANIMATION
+========================================= */
 
 @keyframes registerPopup {
-
     from {
         opacity: 0;
         transform: translateY(20px) scale(0.96);
@@ -58,15 +62,14 @@
         opacity: 1;
         transform: translateY(0) scale(1);
     }
-
 }
 
-
-
+/* =========================================
+   REGISTER HEADER
+========================================= */
 
 .register-header {
     text-align: center;
-
     margin-bottom: 27px;
 }
 
@@ -80,11 +83,7 @@
 
     margin: 0 auto 15px;
 
-    background: linear-gradient(
-        135deg,
-        #2563eb,
-        #7c3aed
-    );
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
 
     color: #ffffff;
 
@@ -116,8 +115,9 @@
     line-height: 1.6;
 }
 
-
-
+/* =========================================
+   CLOSE BUTTON
+========================================= */
 
 .register-close-popup {
     position: absolute;
@@ -153,22 +153,23 @@
     transform: rotate(90deg);
 }
 
-
+/* =========================================
+   REGISTER FORM
+========================================= */
 
 .register-form {
     display: flex;
     flex-direction: column;
-
     gap: 17px;
 }
 
-
-
+/* =========================================
+   FORM FIELDS
+========================================= */
 
 .register-field {
     display: flex;
     flex-direction: column;
-
     gap: 8px;
 }
 
@@ -212,8 +213,9 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
-
-
+/* =========================================
+   PASSWORD FIELD
+========================================= */
 
 .register-password-wrapper {
     position: relative;
@@ -228,13 +230,11 @@
 
 .register-password-toggle {
     position: absolute;
-
     right: 12px;
 
     padding: 0;
 
     border: none;
-
     background: transparent;
 
     color: #4f46e5;
@@ -249,8 +249,9 @@
     color: #312e81;
 }
 
-
-
+/* =========================================
+   FIELD HELP TEXT
+========================================= */
 
 .register-field small {
     color: #64748b;
@@ -259,7 +260,9 @@
     line-height: 1.5;
 }
 
-
+/* =========================================
+   REGISTER SUBMIT BUTTON
+========================================= */
 
 .register-submit-btn {
     width: 100%;
@@ -269,11 +272,7 @@
     border: none;
     border-radius: 9px;
 
-    background: linear-gradient(
-        135deg,
-        #2563eb,
-        #4f46e5
-    );
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
 
     color: #ffffff;
 
@@ -286,11 +285,7 @@
 }
 
 .register-submit-btn:hover {
-    background: linear-gradient(
-        135deg,
-        #1d4ed8,
-        #4338ca
-    );
+    background: linear-gradient(135deg, #1d4ed8, #4338ca);
 
     transform: translateY(-2px);
 
@@ -299,14 +294,13 @@
 
 .register-submit-btn:disabled {
     opacity: 0.65;
-
     cursor: not-allowed;
-
     transform: none;
 }
 
-
-
+/* =========================================
+   LOGIN SWITCH
+========================================= */
 
 .login-switch {
     display: flex;
@@ -315,7 +309,6 @@
     justify-content: center;
 
     flex-wrap: wrap;
-
     gap: 5px;
 
     margin-top: 24px;
@@ -332,7 +325,6 @@
     padding: 0 3px;
 
     border: none;
-
     background: transparent;
 
     color: #4f46e5;
@@ -347,12 +339,12 @@
 
 .login-switch button:hover {
     color: #312e81;
-
     text-decoration: underline;
 }
 
-
-
+/* =========================================
+   SECURITY NOTE
+========================================= */
 
 .register-security-note {
     display: flex;
@@ -363,9 +355,77 @@
     gap: 8px;
 
     margin-top: 20px;
-
     padding: 11px;
 
     background: #f1f5f9;
 
-    border-radius
+    border-radius: 9px;
+
+    color: #64748b;
+
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.register-popup::-webkit-scrollbar {
+    width: 5px;
+}
+
+.register-popup::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.register-popup::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 480px) {
+    .register-popup-overlay {
+        padding: 12px;
+        align-items: center;
+    }
+
+    .register-popup {
+        width: 100%;
+        max-width: 430px;
+
+        padding: 30px 22px;
+
+        border-radius: 16px;
+    }
+
+    .register-header h2 {
+        font-size: 23px;
+    }
+
+    .register-brand-icon {
+        width: 52px;
+        height: 52px;
+
+        font-size: 26px;
+    }
+
+    .register-form {
+        gap: 15px;
+    }
+}
+
+@media (max-height: 650px) {
+    .register-popup-overlay {
+        align-items: flex-start;
+    }
+
+    .register-popup {
+        margin: auto 0;
+    }
+}
