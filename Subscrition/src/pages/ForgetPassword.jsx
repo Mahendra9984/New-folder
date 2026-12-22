@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./ForgotPassword.css";
 import Sidebar from "./Sidebar.jsx";
@@ -20,7 +19,7 @@ const ForgetPassword = () => {
 
   const handleSendOTP = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/users/forgot-password",
+      "https://subflow-backend-jjsk.onrender.com/api/users/forgot-password",
       {
         method: "POST",
         headers: {
@@ -45,7 +44,7 @@ const ForgetPassword = () => {
 
   const handleVerifyOTP = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/users/verify-reset-otp",
+      "https://subflow-backend-jjsk.onrender.com/api/users/verify-reset-otp",
       {
         method: "POST",
         headers: {
@@ -73,7 +72,7 @@ const ForgetPassword = () => {
 
   const handleResetPassword = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/users/reset-password",
+      "https://subflow-backend-jjsk.onrender.com/api/users/reset-password",
       {
         method: "PUT",
         headers: {
