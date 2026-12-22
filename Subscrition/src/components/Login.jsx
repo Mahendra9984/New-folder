@@ -46,7 +46,7 @@ function Login({ onClose, onRegister }) {
             console.log("Sending login OTP...");
 
             const response = await fetch(
-                "http://localhost:5000/api/users/send-otp",
+                "https://subflow-backend-jjsk.onrender.com/api/users/send-otp",
                 {
                     method: "POST",
                     headers: {
@@ -103,7 +103,7 @@ function Login({ onClose, onRegister }) {
             console.log("Login request sending...");
 
             const response = await fetch(
-                "http://localhost:5000/api/users/login",
+                "https://subflow-backend-jjsk.onrender.com/api/users/login",
                 {
                     method: "POST",
                     headers: {
