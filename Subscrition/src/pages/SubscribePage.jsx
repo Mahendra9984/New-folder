@@ -99,7 +99,7 @@ const SubscribePage = () => {
                 }
 
                 const response = await axios.get(
-                    "http://localhost:5000/api/users/getProfile",
+                    "https://subflow-backend-jjsk.onrender.com/api/users/getProfile",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -437,7 +437,7 @@ const SubscribePage = () => {
 
             const orderResponse =
                 await axios.post(
-                    "http://localhost:5000/api/razorpay/create-order",
+                    "https://subflow-backend-jjsk.onrender.com/api/razorpay/create-order",
                     {
                         amount: totalAmount,
                         plan,
@@ -570,7 +570,7 @@ const SubscribePage = () => {
 
                             const verifyResponse =
                                 await axios.post(
-                                    "http://localhost:5000/api/razorpay/verify",
+                                    "https://subflow-backend-jjsk.onrender.com/api/razorpay/verify",
                                     {
                                         razorpay_order_id:
                                             response.razorpay_order_id,
@@ -618,7 +618,7 @@ const SubscribePage = () => {
 
                             const subscriptionResponse =
                                 await axios.post(
-                                    "http://localhost:5000/api/subscription",
+                                    "https://subflow-backend-jjsk.onrender.com/api/subscription",
                                     {
                                         plan,
 
