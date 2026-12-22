@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -44,7 +43,7 @@ const QuestionPage = () => {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:5000/api/questions"
+        "https://subflow-backend-jjsk.onrender.com/api/questions"
       );
 
       if (response.data.success) {
