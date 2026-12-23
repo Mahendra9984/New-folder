@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import "./login.css";
+import "./Login.css";
 
 const Button = ({ onClick }) => {
     const { t } = useTranslation();
