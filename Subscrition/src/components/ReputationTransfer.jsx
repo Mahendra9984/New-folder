@@ -1,10 +1,9 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "./ReputationTransfer.css";
 
-const API = "http://localhost:5000";
+const API = "https://subflow-backend-jjsk.onrender.com";
 
 const ReputationTransfer = () => {
     const navigate = useNavigate();
