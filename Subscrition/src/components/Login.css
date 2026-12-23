@@ -284,6 +284,10 @@
     line-height: 1.5;
 }
 
+.Log{
+    background-color:"Blue";
+    color:"White";
+
 .login-popup::-webkit-scrollbar {
     width: 5px;
 }
@@ -323,6 +327,7 @@
     .popup-overlay {
         align-items: flex-start;
     }
+    .
 
     .login-popup {
         margin: auto 0;
