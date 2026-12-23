@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import "./SecurityDashboard.css";
@@ -22,6 +21,25 @@ const SecurityDashboard = () => {
     const [loggingOut, setLoggingOut] = useState("");
 
     const token = localStorage.getItem("token");
+
+    const [profileUser] = useState(() => {
+        try {
+            const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
+            return savedUser?.user || savedUser?.data?.user || savedUser || {};
+        } catch (err) {
+            console.error("Unable to read saved profile:", err);
+            return {};
+        }
+    });
+
+    const displayName =
+        profileUser.name ||
+        profileUser.fullName ||
+        profileUser.username ||
+        profileUser.email ||
+        "User";
+
+    const profileLetter = displayName.trim().charAt(0).toUpperCase() || "U";
 
     const getHeaders = useCallback(() => ({
         "Content-Type": "application/json",
@@ -259,8 +277,10 @@ const SecurityDashboard = () => {
                             <sup>{suspiciousLogins.length}</sup>
                         </div>
 
-                        <div className="user-avatar">👨🏻</div>
-                        <strong>Mahendra</strong>
+                        <div className="user-avatar" aria-label={displayName}>
+                            {profileLetter}
+                        </div>
+                        <strong>{displayName}</strong>
                     </div>
                 </header>
 
